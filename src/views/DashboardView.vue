@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, computed } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useCryptoStore } from '@/store/crypto';
 import { useDebouncedRef } from '@/composables/useDebounce';
 import CryptoTable from '@/components/dashboard/CryptoTable.vue';
@@ -15,12 +15,20 @@ import {
 const cryptoStore = useCryptoStore();
 const { value: searchInput, debouncedValue: debouncedSearch } = useDebouncedRef('', 300);
 
+const isRefreshing = ref(false);
+
 onMounted(() => {
   cryptoStore.fetchMarkets();
 });
 
-const handleRefresh = () => {
-  cryptoStore.fetchMarkets(true);
+const handleRefresh = async () => {
+  isRefreshing.value = true;
+  const minDelay = new Promise(resolve => setTimeout(resolve, 800));
+  try {
+    await Promise.all([cryptoStore.fetchMarkets(true), minDelay]);
+  } finally {
+    isRefreshing.value = false;
+  }
 };
 
 // Filtered and sorted coins
@@ -108,10 +116,10 @@ const topGainers = computed(() => {
 
       <button
         @click="handleRefresh"
-        :disabled="cryptoStore.isLoading"
+        :disabled="isRefreshing || cryptoStore.isLoading"
         class="flex items-center justify-center gap-2 px-5 py-3 bg-[#08090f] hover:bg-[#0c0e18] border border-dark-border hover:border-brand-neon/20 rounded-xl text-slate-300 hover:text-brand-neon font-semibold text-sm transition-all duration-300 disabled:opacity-50 cursor-pointer"
       >
-        <RefreshCw class="w-4 h-4" :class="cryptoStore.isLoading ? 'animate-spin' : ''" />
+        <RefreshCw class="w-4 h-4" :class="isRefreshing || cryptoStore.isLoading ? 'animate-spin' : ''" />
         Refresh Data
       </button>
     </div>
@@ -142,11 +150,18 @@ const topGainers = computed(() => {
       </div>
 
       <!-- Table View -->
-      <div v-else class="transition-all duration-300" :class="{ 'opacity-60 pointer-events-none': cryptoStore.isLoading }">
-        <div v-if="filteredCoins.length === 0" class="text-center py-20 text-slate-500 border border-dark-border border-dashed rounded-3xl">
-          <p class="font-mono text-xs uppercase tracking-widest">No matching assets found</p>
+      <div v-else class="relative transition-all duration-300">
+        <!-- Sleek scanning line/progress bar at the top of the table card -->
+        <div v-if="isRefreshing || cryptoStore.isLoading" class="absolute top-0 left-0 right-0 h-0.5 bg-brand-neon/10 overflow-hidden z-20 rounded-t-2xl">
+          <div class="h-full bg-brand-neon w-1/3 rounded-full animate-scan"></div>
         </div>
-        <CryptoTable v-else :coins="filteredCoins" />
+        
+        <div :class="{ 'opacity-50 pointer-events-none': isRefreshing || cryptoStore.isLoading }" class="transition-opacity duration-300">
+          <div v-if="filteredCoins.length === 0" class="text-center py-20 text-slate-500 border border-dark-border border-dashed rounded-3xl">
+            <p class="font-mono text-xs uppercase tracking-widest">No matching assets found</p>
+          </div>
+          <CryptoTable v-else :coins="filteredCoins" />
+        </div>
       </div>
     </main>
   </div>

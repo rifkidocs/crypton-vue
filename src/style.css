@@ -71,3 +71,17 @@
   opacity: 0;
   transform: translateY(-8px);
 }
+
+/* Scanning progress animation */
+@keyframes scanning {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.animate-scan {
+  animation: scanning 1.5s infinite ease-in-out;
+}
