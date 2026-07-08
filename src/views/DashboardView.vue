@@ -76,7 +76,7 @@ const topGainers = computed(() => {
     </header>
 
     <!-- Top Gainers Cards Section -->
-    <section v-if="!cryptoStore.isLoading && !cryptoStore.error && topGainers.length > 0" class="space-y-4">
+    <section v-if="!cryptoStore.error && topGainers.length > 0" class="space-y-4 transition-all duration-300" :class="{ 'opacity-50 pointer-events-none': cryptoStore.isLoading }">
       <div class="flex items-center gap-2 border-b border-dark-border pb-3">
         <Flame class="w-4 h-4 text-brand-neon" />
         <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-slate-400 text-left">
@@ -142,7 +142,7 @@ const topGainers = computed(() => {
       </div>
 
       <!-- Table View -->
-      <div v-else>
+      <div v-else class="transition-all duration-300" :class="{ 'opacity-60 pointer-events-none': cryptoStore.isLoading }">
         <div v-if="filteredCoins.length === 0" class="text-center py-20 text-slate-500 border border-dark-border border-dashed rounded-3xl">
           <p class="font-mono text-xs uppercase tracking-widest">No matching assets found</p>
         </div>
