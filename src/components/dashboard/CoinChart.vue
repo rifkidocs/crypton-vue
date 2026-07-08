@@ -51,10 +51,10 @@ const chartOptions: ChartOptions<'line'> = {
       display: false
     },
     tooltip: {
-      backgroundColor: '#0f172a',
-      borderColor: '#334155',
+      backgroundColor: '#0a0b10',
+      borderColor: '#141722',
       borderWidth: 1,
-      titleColor: '#94a3b8',
+      titleColor: '#64748b',
       bodyColor: '#f8fafc',
       bodyFont: {
         family: 'monospace'
@@ -79,7 +79,11 @@ const chartOptions: ChartOptions<'line'> = {
         display: false
       },
       ticks: {
-        color: '#64748b',
+        color: '#475569',
+        font: {
+          family: 'JetBrains Mono',
+          size: 10
+        },
         maxRotation: 0,
         autoSkip: true,
         maxTicksLimit: 8
@@ -87,10 +91,14 @@ const chartOptions: ChartOptions<'line'> = {
     },
     y: {
       grid: {
-        color: 'rgba(51, 65, 85, 0.2)'
+        color: 'rgba(20, 23, 34, 0.5)'
       },
       ticks: {
-        color: '#64748b',
+        color: '#475569',
+        font: {
+          family: 'JetBrains Mono',
+          size: 10
+        },
         callback: function (value) {
           return '$' + value.toLocaleString();
         }
@@ -118,8 +126,8 @@ const loadChartData = async () => {
     
     // Check if the price trend is positive
     const isUp = prices[prices.length - 1] >= prices[0];
-    const color = isUp ? 'rgb(52, 211, 153)' : 'rgb(248, 113, 113)'; // Emerald vs Rose
-    const bgColor = isUp ? 'rgba(52, 211, 153, 0.05)' : 'rgba(248, 113, 113, 0.05)';
+    const color = isUp ? 'rgb(0, 255, 179)' : 'rgb(255, 56, 96)'; // brand-neon vs neon-coral
+    const bgColor = isUp ? 'rgba(0, 255, 179, 0.03)' : 'rgba(255, 56, 96, 0.03)';
 
     chartData.value = {
       labels,
@@ -129,14 +137,14 @@ const loadChartData = async () => {
           data: prices,
           borderColor: color,
           backgroundColor: bgColor,
-          borderWidth: 2.5,
+          borderWidth: 2,
           pointRadius: 0,
           pointHoverRadius: 6,
           pointHoverBackgroundColor: color,
           pointHoverBorderColor: '#fff',
           pointHoverBorderWidth: 2,
           fill: true,
-          tension: 0.15
+          tension: 0.1
         }
       ]
     };
@@ -157,22 +165,22 @@ watch(chartDays, () => {
 </script>
 
 <template>
-  <div class="rounded-2xl border border-slate-900 bg-slate-900/10 p-6 backdrop-blur-md">
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-      <div>
-        <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500">Price Trend</h3>
-        <p class="text-xs text-slate-400 mt-1">Historis harga untuk {{ coinName }}</p>
+  <div class="rounded-3xl border border-dark-border bg-slate-950/40 p-6 md:p-8 backdrop-blur-xl">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+      <div class="text-left">
+        <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Price Trend</h3>
+        <p class="text-xs text-slate-400 mt-1">Market trajectory for {{ coinName }}</p>
       </div>
 
       <!-- Time range buttons -->
-      <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-900 text-xs">
+      <div class="flex bg-slate-950/80 p-1.5 rounded-xl border border-dark-border text-[10px] font-mono">
         <button 
           v-for="days in [1, 7, 30, 365]" 
           :key="days"
           @click="chartDays = days"
-          class="px-3 py-1.5 rounded-lg font-semibold transition-all duration-200"
+          class="px-3.5 py-2 rounded-lg font-bold transition-all duration-300 cursor-pointer uppercase"
           :class="chartDays === days 
-            ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/20' 
+            ? 'bg-brand-neon/10 text-brand-neon border border-brand-neon/15 shadow-[0_0_15px_rgba(0,255,179,0.03)]' 
             : 'text-slate-400 hover:text-slate-200'"
         >
           {{ days === 1 ? '24H' : days === 7 ? '7D' : days === 30 ? '30D' : '1Y' }}
@@ -183,17 +191,17 @@ watch(chartDays, () => {
     <!-- Chart container -->
     <div class="h-80 relative flex items-center justify-center">
       <div v-if="isLoading" class="absolute inset-0 flex items-center justify-center bg-slate-950/20 rounded-xl backdrop-blur-[2px]">
-        <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-indigo-500"></div>
+        <div class="animate-spin rounded-full h-8 w-8 border-2 border-brand-neon/20 border-t-brand-neon"></div>
       </div>
       
       <div v-else-if="error" class="text-center p-6">
-        <p class="text-rose-400 text-sm font-semibold mb-2">Oops!</p>
-        <p class="text-slate-500 text-xs mb-4">{{ error }}</p>
+        <p class="text-rose-400 text-xs font-mono uppercase tracking-widest mb-2">Retrieval Error</p>
+        <p class="text-slate-500 text-xs mb-4 leading-relaxed">{{ error }}</p>
         <button 
           @click="loadChartData"
-          class="px-4 py-2 bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/25 border border-indigo-500/20 text-xs rounded-xl transition-all font-bold"
+          class="px-4 py-2.5 bg-brand-neon/5 text-brand-neon hover:bg-brand-neon/10 border border-brand-neon/15 text-xs rounded-xl transition-all font-bold cursor-pointer"
         >
-          Retry
+          Retry Load
         </button>
       </div>
 
