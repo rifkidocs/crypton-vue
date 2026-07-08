@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue';
+import { ref, watch } from 'vue';
 import { 
   Chart as ChartJS, 
   CategoryScale, 
@@ -155,13 +155,9 @@ const loadChartData = async () => {
   }
 };
 
-onMounted(() => {
+watch([() => props.coinId, chartDays], () => {
   loadChartData();
-});
-
-watch(chartDays, () => {
-  loadChartData();
-});
+}, { immediate: true });
 </script>
 
 <template>

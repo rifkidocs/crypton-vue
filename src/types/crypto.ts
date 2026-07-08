@@ -29,7 +29,11 @@ export interface CoinData {
   };
 }
 
-export interface CoinDetail extends Omit<CoinData, 'image'> {
+export interface CoinDetail {
+  id: string;
+  symbol: string;
+  name: string;
+  market_cap_rank: number;
   image: {
     thumb: string;
     small: string;

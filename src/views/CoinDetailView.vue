@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
+import { ref, watch, computed } from 'vue';
 import { 
   ArrowLeft, 
   Star, 
@@ -22,7 +22,7 @@ const coin = ref<CoinDetail | null>(null);
 const isLoading = ref(true);
 const error = ref<string | null>(null);
 
-const favorited = computed(() => cryptoStore.isWatchlisted(props.id));
+const favorited = computed(() => cryptoStore.watchlistIds.includes(props.id));
 
 const toggleWatchlist = () => {
   cryptoStore.toggleWatchlist(props.id);
@@ -41,9 +41,9 @@ const fetchDetails = async () => {
   }
 };
 
-onMounted(() => {
+watch(() => props.id, () => {
   fetchDetails();
-});
+}, { immediate: true });
 </script>
 
 <template>

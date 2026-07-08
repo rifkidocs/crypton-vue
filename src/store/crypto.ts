@@ -1,48 +1,55 @@
+import { ref, computed } from 'vue';
 import { defineStore } from 'pinia';
-import type { CoinData, MarketState } from '@/types/crypto';
+import type { CoinData } from '@/types/crypto';
 import { getCoinsMarkets } from '@/services/cryptoApi';
 
-export const useCryptoStore = defineStore('crypto', {
-  state: (): MarketState => ({
-    coins: [],
-    watchlistIds: JSON.parse(localStorage.getItem('watchlist') || '[]'),
-    isLoading: false,
-    error: null,
-  }),
-  
-  getters: {
-    watchlistCoins(state): CoinData[] {
-      return state.coins.filter(coin => state.watchlistIds.includes(coin.id));
-    },
-    isWatchlisted(state) {
-      return (coinId: string): boolean => state.watchlistIds.includes(coinId);
-    }
-  },
+export const useCryptoStore = defineStore('crypto', () => {
+  const coins = ref<CoinData[]>([]);
+  const watchlistIds = ref<string[]>(JSON.parse(localStorage.getItem('watchlist') || '[]'));
+  const isLoading = ref(false);
+  const error = ref<string | null>(null);
 
-  actions: {
-    async fetchMarkets(force = false) {
-      if (this.coins.length > 0 && !force) return;
-      
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const data = await getCoinsMarkets('usd', 50, 1);
-        this.coins = data;
-      } catch (err: any) {
-        this.error = err.message || 'Terjadi kesalahan saat memuat data';
-      } finally {
-        this.isLoading = false;
-      }
-    },
+  const watchlistCoins = computed(() => {
+    return coins.value.filter(coin => watchlistIds.value.includes(coin.id));
+  });
 
-    toggleWatchlist(coinId: string) {
-      const index = this.watchlistIds.indexOf(coinId);
-      if (index === -1) {
-        this.watchlistIds.push(coinId);
-      } else {
-        this.watchlistIds.splice(index, 1);
-      }
-      localStorage.setItem('watchlist', JSON.stringify(this.watchlistIds));
+  const isWatchlisted = computed(() => {
+    return (coinId: string): boolean => watchlistIds.value.includes(coinId);
+  });
+
+  const fetchMarkets = async (force = false) => {
+    if (coins.value.length > 0 && !force) return;
+
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const data = await getCoinsMarkets('usd', 50, 1);
+      coins.value = data;
+    } catch (err: any) {
+      error.value = err.message || 'Terjadi kesalahan saat memuat data';
+    } finally {
+      isLoading.value = false;
     }
-  }
+  };
+
+  const toggleWatchlist = (coinId: string) => {
+    const index = watchlistIds.value.indexOf(coinId);
+    if (index === -1) {
+      watchlistIds.value.push(coinId);
+    } else {
+      watchlistIds.value.splice(index, 1);
+    }
+    localStorage.setItem('watchlist', JSON.stringify(watchlistIds.value));
+  };
+
+  return {
+    coins,
+    watchlistIds,
+    isLoading,
+    error,
+    watchlistCoins,
+    isWatchlisted,
+    fetchMarkets,
+    toggleWatchlist
+  };
 });
