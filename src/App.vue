@@ -21,7 +21,7 @@ import Navbar from '@/components/shared/Navbar.vue';
 
     <!-- Footer -->
     <footer class="border-t border-slate-900 bg-slate-950 py-8 text-center text-xs text-slate-500">
-      <p class="mb-2">CryptoSphere Dashboard &copy; 2026. Made with Vue 3, Pinia, TypeScript, and Tailwind CSS.</p>
+      <p class="mb-2">CryptonVue Dashboard &copy; 2026. Made with Vue 3, Pinia, TypeScript, and Tailwind CSS.</p>
       <p>Data provided by CoinGecko API.</p>
     </footer>
   </div>

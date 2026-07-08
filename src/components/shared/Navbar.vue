@@ -38,7 +38,7 @@ const closeMobileMenu = () => {
             </div>
             <div class="flex flex-col">
               <span class="font-extrabold text-lg tracking-wider font-display text-white group-hover:text-brand-neon transition-colors duration-300 uppercase">
-                Crypto<span class="text-brand-neon">Sphere</span>
+                Crypton<span class="text-brand-neon">Vue</span>
               </span>
               <span class="text-[9px] uppercase tracking-[0.25em] text-slate-500 font-mono leading-none -mt-0.5">
                 Decentralized Index
